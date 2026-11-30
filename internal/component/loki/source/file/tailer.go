@@ -32,6 +32,7 @@ type tailer struct {
 	tailFromEnd          bool
 	onPositionsFileError OnPositionsFileError
 	watcherConfig        tail.WatcherConfig
+	maxLineSize          int
 
 	running *atomic.Bool
 
@@ -66,6 +67,7 @@ func newTailer(
 			MinPollFrequency: opts.fileWatch.MinPollFrequency,
 			MaxPollFrequency: opts.fileWatch.MaxPollFrequency,
 		},
+		maxLineSize:   int(opts.lineConfig.MaxSize),
 		report:        sync.Once{},
 		encoding:      opts.encoding,
 		decompression: opts.decompressionConfig,
@@ -139,6 +141,7 @@ func (t *tailer) initRun() (int64, error) {
 
 	file, err := tail.NewFile(t.logger, &tail.Config{
 		Filename:      t.key.Path,
+		MaxLineSize:   t.maxLineSize,
 		Offset:        pos,
 		StartFromEnd:  startFromEnd,
 		Encoding:      t.encoding,
